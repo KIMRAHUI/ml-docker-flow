@@ -12,9 +12,10 @@ __pycache__
 .mypy_cache
 .ruff_cache
 
-# Jupyter checkpoints & EDA notebook not needed in container builds
+# Jupyter checkpoints, EDA notebook & tests not needed in container builds
 **/.ipynb_checkpoints
 researcher1/notebooks
+researcher1/tests
 
 # Runtime shared folder, host scripts & docs
 shared

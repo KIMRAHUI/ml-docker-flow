@@ -42,7 +42,8 @@ ml-docker-flow/
 │  ├─ config.py, config.toml     # 설정 로드·검증 / 설정값(seed, 값 범위, 탐색 후보)
 │  ├─ modeling.py                # 데이터 검증, Pipeline, 지표, 저장
 │  ├─ data/train.csv, test.csv
-│  └─ notebooks/research_1.ipynb # EDA, 전처리, 모델링 과정
+│  ├─ notebooks/research_1.ipynb # EDA, 전처리, 모델링 과정
+│  └─ tests/                     # pytest 단위 테스트 (설정·검증·학습 파이프라인)
 ├─ researcher2/
 │  ├─ Dockerfile                 # 추론용 JupyterLab 이미지
 │  └─ notebooks/inference.ipynb  # 환경 검증 + 추론 → shared/result.csv
@@ -124,6 +125,7 @@ docker compose up -d --build                # Hub 에서 pull 되는지 확인 (
 
 ```powershell
 uv sync                                     # 개발 환경(.venv) 생성
+uv run pytest                               # 단위 테스트 실행
 uv run ruff format .; uv run ruff check --fix .
 uv run mypy researcher1/train.py
 ```
