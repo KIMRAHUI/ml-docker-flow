@@ -20,6 +20,7 @@ researcher1/tests
 # Runtime shared folder, host scripts & docs
 shared
 scripts
+docs
 README.md
 requirements*.txt
 

@@ -5,6 +5,7 @@
 - Docker Hub: https://hub.docker.com/r/kimrahui/mission15-researcher1 (`1.0.0`, `latest`)
 - 최종 모델: `Ridge(alpha=0.1)`, hold-out RMSE `2.0103` (평균 예측 기준선 `19.4182`), R² `0.989`
 - 추론 결과: `shared/result.csv` (3,000행, 컬럼 `Performance Index`)
+- 상세 보고서: [docs/report.pdf](docs/report.pdf)
 
 ## 신경 쓴 부분
 
@@ -15,14 +16,15 @@
 
 ## 전체 흐름
 
-```text
-[연구자 1]  research_1.ipynb ─▶ train.py ─▶ Dockerfile ─▶ Docker Hub
-                 (EDA·모델 비교)   (자동 학습)    (이미지)       (kimrahui/mission15-researcher1)
+![전체 워크플로우](docs/architecture.png)
 
-[연구자 2]  docker compose ─▶ researcher1 컨테이너 ──docker cp──▶ 호스트 ./shared ◀──볼륨──▶ researcher2 컨테이너
-             (Hub 에서 pull)   (학습 후 종료)                                         (JupyterLab, inference.ipynb)
-                                                                                         └▶ shared/result.csv
-```
+## 데이터 점검 및 모델링 요약
+
+![모델별 RMSE 및 상관계수](docs/model_comparison.png)
+
+- **중복 데이터 판단**: 학습 데이터(7,000행) 중 중복 64건(0.91%)이 있었으나, 유지/제거 시 선형회귀 CV RMSE가 `2.0428` vs `2.0459`로 차이가 미미하고 입력값이 좁은 범위의 정수라 우연한 일치로 판단해 유지했습니다. 학습·테스트 간 평균과 KS 검정에서도 분포 차이는 없었습니다.
+- **전처리·누수 방지**: `Extracurricular Activities`는 0/1 인코딩, 수치형 4개는 표준화하고 모델과 하나의 `Pipeline`으로 묶어 5-fold CV 각 fold의 학습 구간에서만 fit되도록 했습니다.
+- **모델 선택**: 입력 변수 간 최대 상관이 `0.018`로 다중공선성이 없었고, 4개 모델(LinearRegression, Ridge, GradientBoosting, RandomForest)을 5-fold CV와 GridSearch로 비교해 `Ridge(alpha=0.1)`를 선택했습니다. hold-out 기준 RMSE `2.0103`, MAE `1.59`, R² `0.989`, 잔차 평균 `-0.008`이며 Windows 로컬과 Linux 컨테이너에서 같은 seed(`42`)로 동일 결과가 재현됩니다.
 
 ## 폴더 구조
 
@@ -49,6 +51,10 @@ ml-docker-flow/
 │  └─ notebooks/inference.ipynb  # 환경 검증 + 추론 → shared/result.csv
 ├─ scripts/
 │  └─ transfer.ps1, transfer.sh  # docker cp: 종료된 컨테이너 → 호스트 ./shared (SHA-256 해시 출력)
+├─ docs/
+│  ├─ report.pdf                 # 분석·설계 상세 보고서
+│  ├─ architecture.png           # 전체 워크플로우 다이어그램
+│  └─ model_comparison.png       # 모델별 RMSE 및 상관계수 차트
 └─ shared/                       # 호스트 공유 폴더 (model.pkl, metrics.json, test.csv, result.csv)
 ```
 
