@@ -1,0 +1,29 @@
+# Version control & local secrets
+.git
+.gitignore
+.env
+.env.*
+
+# Python / uv local artifacts
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Jupyter checkpoints & EDA notebook not needed in container builds
+**/.ipynb_checkpoints
+researcher1/notebooks
+
+# Runtime shared folder, host scripts & docs
+shared
+scripts
+README.md
+requirements*.txt
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode
+.idea

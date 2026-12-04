@@ -1,0 +1,43 @@
+# 연구자 1 학습 설정 (train.py와 분석 코드가 함께 사용)
+# 우선순위: 명령줄 인자(--seed 등) > 이 파일 > (없음: 모든 값이 필수)
+
+[run]
+seed = 42               # 재현성: 분할, CV, 모델 난수에 모두 사용
+test_size = 0.2         # hold-out 비율 (0 < x < 1)
+cv_folds = 5            # 교차검증 fold 수 (>= 2)
+drop_duplicates = false # 중복 행 제거 여부 (분석 결과: 제거해도 RMSE 차이 미미)
+
+[data]
+target = "Performance Index"
+categorical = ["Extracurricular Activities"]
+categories = ["No", "Yes"]       # 범주형 허용 값, 인코딩 순서 (No=0, Yes=1)
+numeric = [
+    "Hours Studied",
+    "Previous Scores",
+    "Sleep Hours",
+    "Sample Question Papers Practiced",
+]
+
+# 값 범위 검증 [최소, 최대] - 벗어나면 데이터 오류로 중단
+[data.ranges]
+"Hours Studied" = [0, 24]
+"Previous Scores" = [0, 100]
+"Sleep Hours" = [0, 24]
+"Sample Question Papers Practiced" = [0, 100]
+"Performance Index" = [10, 100]
+
+# 하이퍼파라미터 GridSearch 후보 (키는 Pipeline 단계명 model__ 로 시작)
+# 모델 이름: LinearRegression, Ridge, RandomForest, GradientBoosting
+# 나열하지 않은 모델은 기본 파라미터로 한 번만 학습한다.
+[grids.Ridge]
+model__alpha = [0.01, 0.1, 1.0, 10.0, 100.0]
+
+[grids.RandomForest]
+model__n_estimators = [100, 200]
+model__max_depth = [6, 12, 30]      # 30 은 사실상 제한 없음 (TOML 에는 null 이 없음)
+model__min_samples_leaf = [1, 5]
+
+[grids.GradientBoosting]
+model__n_estimators = [100, 200]
+model__learning_rate = [0.05, 0.1]
+model__max_depth = [2, 3]

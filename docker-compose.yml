@@ -1,0 +1,41 @@
+# 연구자 2 워크플로우: 연구자 1 이미지(Docker Hub) + Jupyter 이미지를 함께 구성한다.
+#
+#   1) docker compose up -d --build      # researcher1 이 model.pkl 을 만들고 종료 -> researcher2 기동
+#   2) scripts/transfer.ps1              # docker cp 로 model.pkl / test.csv 를 호스트 ./shared 로 복사
+#   3) http://localhost:8888 에서 notebooks/inference.ipynb 실행 -> shared/result.csv 생성
+#
+# DOCKERHUB_USER, TAG 는 같은 폴더의 .env 에서 읽는다 (.env.example 참고).
+name: mission15
+
+services:
+  researcher1:
+    # 연구자 2는 데이터/모델 파일 없이, 연구자 1 이미지만으로 시작한다.
+    image: ${DOCKERHUB_USER:?.env 파일에 DOCKERHUB_USER 를 설정하세요}/mission15-researcher1:${TAG:-1.0.0}
+    container_name: researcher1
+    restart: "no"          # 학습이 끝나면 종료 (종료된 컨테이너에도 docker cp 가능)
+    volumes:
+      - ./shared:/workspace/shared   # 두 컨테이너가 같은 호스트 폴더를 공유한다
+
+  researcher2:
+    build:
+      context: .
+      dockerfile: researcher2/Dockerfile
+    image: mission15-researcher2:${TAG:-1.0.0}
+    container_name: researcher2
+    depends_on:
+      researcher1:
+        condition: service_completed_successfully   # 학습이 정상 종료(0)된 뒤에만 기동
+    ports:
+      - "127.0.0.1:8888:8888"                       # 내 PC 에서만 접속
+    environment:
+      SHARED_DIR: /workspace/shared
+    volumes:
+      # 전달 경로: researcher1 컨테이너 -(docker cp)-> 공유 볼륨(호스트 ./shared) -> researcher2 컨테이너
+      - ./shared:/workspace/shared
+      - ./researcher2/notebooks:/workspace/notebooks   # 노트북 변경 사항을 호스트에 보존
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8888/api', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

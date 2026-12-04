@@ -1,0 +1,27 @@
+# Environment & secrets
+.env
+.env.local
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Runtime artifacts copied from container (keep sample result.csv & .gitkeep)
+shared/model.pkl
+shared/metrics.json
+shared/test.csv
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
